@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Simulador UNAM - Unidad 4</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body { font-family: Arial; margin:0; background:#f4f6f9;}
+header { background:#003366; color:white; padding:15px; text-align:center;}
+.container { display:flex; }
+.sidebar { width:220px; background:#e6ecf2; height:100vh; overflow-y:auto; padding:10px;}
+.sidebar button { width:45px; margin:4px; padding:10px; border:none; background:#ccc;}
+.sidebar button.contestada { background:#4CAF50; color:white;}
+.main { flex:1; padding:20px;}
+.timer { position:fixed; top:10px; right:20px; background:red; color:white; padding:10px;}
+.hidden { display:none;}
+table { border-collapse:collapse; width:100%; margin-top:20px;}
+th,td { border:1px solid #ccc; padding:8px;}
+.correcta { color:green;}
+.incorrecta { color:red;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Simulador UNAM - Unidad 4 Herencia</h2>
+</header>
+
+<div style="padding:20px;">
+<button onclick="vista('inicio')">Examen</button>
+<button onclick="vista('panel')">Panel Profesor</button>
+</div>
+
+<div id="inicio" style="padding:20px;">
+Nombre: <input id="nombre"><br><br>
+Cuenta: <input id="cuenta"><br><br>
+<button onclick="iniciar()">Entrar</button>
+</div>
+
+<div id="examen" class="hidden">
+<div class="timer">Tiempo total: <span id="tiempo"></span></div>
+
+<div class="container">
+<div class="sidebar" id="nav"></div>
+
+<div class="main">
+<h3 id="pregunta"></h3>
+<p><b>Tiempo en esta pregunta:</b> <span id="tiempoPregunta">0</span> s</p>
+<div id="opciones"></div>
+
+<button onclick="ant()">Anterior</button>
+<button onclick="sig()">Siguiente</button>
+<br><br>
+<button onclick="terminar()">Finalizar</button>
+</div>
+</div>
+</div>
+
+<div id="resultado" class="hidden" style="padding:20px;">
+<h2>Resultado</h2>
+<p id="datos"></p>
+<p id="calif"></p>
+<p id="tiempos"></p>
+<div id="detalle"></div>
+<button onclick="pdf()">Descargar PDF</button>
+</div>
+
+<div id="panel" class="hidden" style="padding:20px;">
+<h2>Panel Profesor</h2>
+<button onclick="exportar()">Exportar Excel</button>
+
+<table id="tabla">
+<tr>
+<th>Nombre</th><th>Cuenta</th><th>Calificación</th>
+<th>Aciertos</th><th>Tiempo</th>
+</tr>
+</table>
+</div>
+
+<script>
+
+// PREGUNTAS UNIDAD 4
+const preguntas = [
+["¿Quién propuso las leyes de la herencia?","Darwin","Mendel","Watson","Pasteur","B"],
+["La ley de la uniformidad indica que","F1 es distinta","F1 es igual","F2 es igual","No hay herencia","B"],
+["La segregación ocurre en","Mitosis","Gametos","ADN","Proteínas","B"],
+["La distribución independiente aplica cuando","Genes ligados","Genes independientes","Mutaciones","Clones","B"],
+["Genotipo es","Apariencia","Genes","Proteínas","ARN","B"],
+["Fenotipo es","Genes","Apariencia","ADN","Cromosomas","B"],
+["Alelo dominante se","Oculta","Expresa","Destruye","Divide","B"],
+["La hemofilia es","Autosómica","Ligada al sexo","Dominante","Recesiva autosómica","B"],
+["Cromosomas sexuales son","XY y XX","AA","BB","CC","A"],
+["Mutación génica afecta","Número","Secuencia","Célula","Órgano","B"],
+["Deleción es","Duplicación","Pérdida","Inversión","Translocación","B"],
+["Trisomía es","Menos cromosomas","Más cromosomas","Igual","Mutación leve","B"],
+["Biotecnología es","Arte","Uso de seres vivos","Química","Física","B"],
+["Transgénico es","Natural","Modificado","Clon","Mutante","B"],
+["Clonación produce","Variación","Copia genética","Mutación","Fisión","B"],
+["Ejemplo clonación","Perro","Dolly","Humano","Bacteria","B"],
+["Mutaciones pueden ser","Solo malas","Solo buenas","Variadas","Nulas","C"],
+["Herencia ligada afecta más a","Mujeres","Hombres","Ambos igual","Ninguno","B"],
+["ARN participa en","Herencia","Síntesis","Fotosíntesis","Respiración","B"],
+["Bioética estudia","Células","Ética científica","Genes","Proteínas","B"]
+];
+
+// VARIABLES
+let respuestas = new Array(20).fill(null);
+let tiempos = new Array(20).fill(0);
+let actual = 0;
+let tiempoTotal = 20 * 65;
+let inicioTiempo;
+let inter, interPregunta;
+
+// FORMATO TIEMPO
+function formatearTiempo(seg){
+let h=Math.floor(seg/3600);
+let m=Math.floor((seg%3600)/60);
+let s=seg%60;
+return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+// INICIAR
+function iniciar(){
+if(!nombre.value || !cuenta.value){alert("Completa datos"); return;}
+vista("examen");
+crearNav();
+mostrar();
+
+inicioTiempo=Date.now();
+timer();
+timerPregunta();
+}
+
+// TIMER
+function timer(){
+inter=setInterval(()=>{
+tiempoTotal--;
+tiempo.innerText=formatearTiempo(tiempoTotal);
+if(tiempoTotal<=0) terminar();
+},1000);
+}
+
+// TIMER PREGUNTA
+function timerPregunta(){
+interPregunta=setInterval(()=>{
+tiempos[actual]++;
+tiempoPregunta.innerText=tiempos[actual];
+},1000);
+}
+
+// NAV
+function crearNav(){
+nav.innerHTML="";
+preguntas.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.onclick=()=>cambiar(i);
+nav.appendChild(b);
+});
+}
+
+function cambiar(n){
+clearInterval(interPregunta);
+actual=n;
+mostrar();
+timerPregunta();
+}
+
+// MOSTRAR
+function mostrar(){
+pregunta.innerText=(actual+1)+". "+preguntas[actual][0];
+opciones.innerHTML="";
+["A","B","C","D"].forEach((l,i)=>{
+opciones.innerHTML+=`
+<label>
+<input type="radio" name="op" value="${l}"
+${respuestas[actual]==l?'checked':''}
+onclick="guardar('${l}')">
+${preguntas[actual][i+1]}
+</label><br>`;
+});
+}
+
+// GUARDAR
+function guardar(v){
+respuestas[actual]=v;
+nav.children[actual].classList.add("contestada");
+}
+
+// NAV
+function sig(){ if(actual<19) cambiar(actual+1);}
+function ant(){ if(actual>0) cambiar(actual-1);}
+
+// TERMINAR
+function terminar(){
+clearInterval(inter);
+clearInterval(interPregunta);
+
+let aciertos=0;
+let detalleHTML="";
+
+preguntas.forEach((p,i)=>{
+let r=respuestas[i]||"-";
+if(r===p[5]) aciertos++;
+
+detalleHTML+=`<p class="${r===p[5]?'correcta':'incorrecta'}">
+${i+1}. ${r} | Correcta: ${p[5]} | Tiempo: ${tiempos[i]} s
+</p>`;
+});
+
+let cal=(aciertos/20*10).toFixed(2);
+let tiempoFinal=Math.floor((Date.now()-inicioTiempo)/1000);
+
+// GUARDAR
+let lista=JSON.parse(localStorage.getItem("resultados")||"[]");
+lista.push({
+nombre:nombre.value,
+cuenta:cuenta.value,
+calificacion:cal,
+aciertos:aciertos,
+tiempoTotal:formatearTiempo(tiempoFinal)
+});
+localStorage.setItem("resultados",JSON.stringify(lista));
+
+vista("resultado");
+
+datos.innerText=`${nombre.value} | ${cuenta.value}`;
+calif.innerText=`Calificación: ${cal} (${aciertos}/20)`;
+tiempos.innerText=`Tiempo total: ${formatearTiempo(tiempoFinal)}`;
+detalle.innerHTML=detalleHTML;
+}
+
+// PANEL
+function vista(v){
+inicio.classList.add("hidden");
+examen.classList.add("hidden");
+resultado.classList.add("hidden");
+panel.classList.add("hidden");
+document.getElementById(v).classList.remove("hidden");
+if(v==="panel") cargarPanel();
+}
+
+function cargarPanel(){
+let tabla=document.getElementById("tabla");
+tabla.innerHTML="<tr><th>Nombre</th><th>Cuenta</th><th>Calificación</th><th>Aciertos</th><th>Tiempo</th></tr>";
+
+let lista=JSON.parse(localStorage.getItem("resultados")||"[]");
+
+lista.forEach(a=>{
+tabla.innerHTML+=`<tr>
+<td>${a.nombre}</td>
+<td>${a.cuenta}</td>
+<td>${a.calificacion}</td>
+<td>${a.aciertos}</td>
+<td>${a.tiempoTotal}</td>
+</tr>`;
+});
+}
+
+// EXPORTAR
+function exportar(){
+let lista=JSON.parse(localStorage.getItem("resultados")||"[]");
+let csv="Nombre,Cuenta,Calificación,Aciertos,Tiempo\n";
+lista.forEach(a=>{
+csv+=`${a.nombre},${a.cuenta},${a.calificacion},${a.aciertos},${a.tiempoTotal}\n`;
+});
+let blob=new Blob([csv]);
+let link=document.createElement("a");
+link.href=URL.createObjectURL(blob);
+link.download="resultados.csv";
+link.click();
+}
+
+// PDF
+function pdf(){
+const {jsPDF}=window.jspdf;
+let doc=new jsPDF();
+
+doc.text("Resultado",10,10);
+doc.text(datos.innerText,10,20);
+doc.text(calif.innerText,10,30);
+doc.text(tiempos.innerText,10,40);
+
+let y=50;
+preguntas.forEach((p,i)=>{
+doc.text(`${i+1}. ${respuestas[i]||"-"} / ${p[5]} (${tiempos[i]}s)`,10,y);
+y+=7;
+});
+
+doc.save("resultado.pdf");
+}
+
+</script>
+
+</body>
+</html>
