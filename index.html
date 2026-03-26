@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Simulador UNAM - Unidad 4</title>
+<title>Simulador UNAM - Herencia (Mendel)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
@@ -25,7 +25,7 @@ th,td { border:1px solid #ccc; padding:8px;}
 <body>
 
 <header>
-<h2>Simulador UNAM - Unidad 4 Herencia</h2>
+<h2>Simulador UNAM - Herencia Mendeliana</h2>
 </header>
 
 <div style="padding:20px;">
@@ -81,40 +81,49 @@ Cuenta: <input id="cuenta"><br><br>
 
 <script>
 
-// PREGUNTAS UNIDAD 4
+// 30 PREGUNTAS
 const preguntas = [
-["¿Quién propuso las leyes de la herencia?","Darwin","Mendel","Watson","Pasteur","B"],
-["La ley de la uniformidad indica que","F1 es distinta","F1 es igual","F2 es igual","No hay herencia","B"],
-["La segregación ocurre en","Mitosis","Gametos","ADN","Proteínas","B"],
-["La distribución independiente aplica cuando","Genes ligados","Genes independientes","Mutaciones","Clones","B"],
-["Genotipo es","Apariencia","Genes","Proteínas","ARN","B"],
-["Fenotipo es","Genes","Apariencia","ADN","Cromosomas","B"],
-["Alelo dominante se","Oculta","Expresa","Destruye","Divide","B"],
-["La hemofilia es","Autosómica","Ligada al sexo","Dominante","Recesiva autosómica","B"],
-["Cromosomas sexuales son","XY y XX","AA","BB","CC","A"],
-["Mutación génica afecta","Número","Secuencia","Célula","Órgano","B"],
-["Deleción es","Duplicación","Pérdida","Inversión","Translocación","B"],
-["Trisomía es","Menos cromosomas","Más cromosomas","Igual","Mutación leve","B"],
-["Biotecnología es","Arte","Uso de seres vivos","Química","Física","B"],
-["Transgénico es","Natural","Modificado","Clon","Mutante","B"],
-["Clonación produce","Variación","Copia genética","Mutación","Fisión","B"],
-["Ejemplo clonación","Perro","Dolly","Humano","Bacteria","B"],
-["Mutaciones pueden ser","Solo malas","Solo buenas","Variadas","Nulas","C"],
-["Herencia ligada afecta más a","Mujeres","Hombres","Ambos igual","Ninguno","B"],
-["ARN participa en","Herencia","Síntesis","Fotosíntesis","Respiración","B"],
-["Bioética estudia","Células","Ética científica","Genes","Proteínas","B"]
+["¿Qué organismo utilizó Mendel?","Moscas","Guisantes","Ratones","Bacterias","B"],
+["¿Qué estudia la genética?","Células","Herencia","Proteínas","Órganos","B"],
+["Un gen es:","Molécula","Unidad hereditaria","Célula","Proteína","B"],
+["Un alelo es:","Gen duplicado","Variante de un gen","Proteína","ADN","B"],
+["AA representa:","Heterocigoto","Homocigoto dominante","Recesivo","Mutación","B"],
+["aa es:","Dominante","Heterocigoto","Homocigoto recesivo","Mixto","C"],
+["Aa es:","Dominante puro","Recesivo puro","Heterocigoto","Mutante","C"],
+["Fenotipo es:","Genotipo","ADN","Característica observable","Gen","C"],
+["Genotipo es:","Rasgo visible","Información genética","Color","Forma","B"],
+["Dominante significa:","No se expresa","Siempre se expresa","Desaparece","Mutación","B"],
+["Ley de uniformidad indica:","Variación","Igualdad en F1","Mutación","Cruza libre","B"],
+["AA x aa produce:","AA","aa","Aa","Variados","C"],
+["Ley de segregación explica:","Mutación","Separación de alelos","ADN","ARN","B"],
+["Aa x Aa produce:","100% iguales","3:1 fenotipo","1:1","Sin patrón","B"],
+["Ley independiente indica:","Genes unidos","Genes independientes","ADN fijo","Mutación","B"],
+["Cruzamiento monohíbrido estudia:","Dos rasgos","Un rasgo","Genes múltiples","Mutaciones","B"],
+["Dihíbrido estudia:","Un rasgo","Dos rasgos","ADN","ARN","B"],
+["El recesivo se expresa:","Siempre","Nunca","Solo sin dominante","Siempre dominante","C"],
+["Proporción genotípica Aa x Aa:","1:1","1:2:1","3:1","4:0","B"],
+["Proporción fenotípica:","1:2:1","3:1","2:2","4:0","B"],
+["Gametos contienen:","Dos alelos","Un alelo","Ninguno","ADN doble","B"],
+["La herencia mendeliana es:","Compleja","Predecible","Aleatoria","Incierta","B"],
+["Mendel fue:","Médico","Monje","Ingeniero","Profesor","B"],
+["El cruce dihíbrido produce:","3:1","9:3:3:1","1:1","4:0","B"],
+["Heterocigoto tiene:","Iguales","Diferentes alelos","Mutación","ADN roto","B"],
+["Homocigoto tiene:","Alelos distintos","Alelos iguales","Mutación","ARN","B"],
+["La genética moderna surge de:","Darwin","Mendel","Pasteur","Newton","B"],
+["Cruza Aa x aa produce:","1:1","3:1","2:2","4:0","A"],
+["Dominancia completa significa:","Ambos se ven","Uno domina","Mutación","Error","B"],
+["Mendel analizó:","Órganos","Características visibles","ADN","Proteínas","B"]
 ];
 
-// VARIABLES
-let respuestas = new Array(20).fill(null);
-let tiempos = new Array(20).fill(0);
+let respuestas = new Array(30).fill(null);
+let tiempos = new Array(30).fill(0);
 let actual = 0;
-let tiempoTotal = 20 * 65;
+let tiempoTotal = 30 * 65;
 let inicioTiempo;
 let inter, interPregunta;
 
 // FORMATO TIEMPO
-function formatearTiempo(seg){
+function format(seg){
 let h=Math.floor(seg/3600);
 let m=Math.floor((seg%3600)/60);
 let s=seg%60;
@@ -123,11 +132,10 @@ return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toSt
 
 // INICIAR
 function iniciar(){
-if(!nombre.value || !cuenta.value){alert("Completa datos"); return;}
+if(!nombre.value||!cuenta.value){alert("Completa datos");return;}
 vista("examen");
 crearNav();
 mostrar();
-
 inicioTiempo=Date.now();
 timer();
 timerPregunta();
@@ -137,7 +145,7 @@ timerPregunta();
 function timer(){
 inter=setInterval(()=>{
 tiempoTotal--;
-tiempo.innerText=formatearTiempo(tiempoTotal);
+tiempo.innerText=format(tiempoTotal);
 if(tiempoTotal<=0) terminar();
 },1000);
 }
@@ -189,8 +197,7 @@ respuestas[actual]=v;
 nav.children[actual].classList.add("contestada");
 }
 
-// NAV
-function sig(){ if(actual<19) cambiar(actual+1);}
+function sig(){ if(actual<29) cambiar(actual+1);}
 function ant(){ if(actual>0) cambiar(actual-1);}
 
 // TERMINAR
@@ -198,19 +205,16 @@ function terminar(){
 clearInterval(inter);
 clearInterval(interPregunta);
 
-let aciertos=0;
-let detalleHTML="";
-
+let aciertos=0, detalleHTML="";
 preguntas.forEach((p,i)=>{
 let r=respuestas[i]||"-";
 if(r===p[5]) aciertos++;
-
 detalleHTML+=`<p class="${r===p[5]?'correcta':'incorrecta'}">
 ${i+1}. ${r} | Correcta: ${p[5]} | Tiempo: ${tiempos[i]} s
 </p>`;
 });
 
-let cal=(aciertos/20*10).toFixed(2);
+let cal=(aciertos/30*10).toFixed(2);
 let tiempoFinal=Math.floor((Date.now()-inicioTiempo)/1000);
 
 // GUARDAR
@@ -220,15 +224,14 @@ nombre:nombre.value,
 cuenta:cuenta.value,
 calificacion:cal,
 aciertos:aciertos,
-tiempoTotal:formatearTiempo(tiempoFinal)
+tiempo:format(tiempoFinal)
 });
 localStorage.setItem("resultados",JSON.stringify(lista));
 
 vista("resultado");
-
 datos.innerText=`${nombre.value} | ${cuenta.value}`;
-calif.innerText=`Calificación: ${cal} (${aciertos}/20)`;
-tiempos.innerText=`Tiempo total: ${formatearTiempo(tiempoFinal)}`;
+calif.innerText=`Calificación: ${cal} (${aciertos}/30)`;
+tiempos.innerText=`Tiempo total: ${format(tiempoFinal)}`;
 detalle.innerHTML=detalleHTML;
 }
 
@@ -245,16 +248,14 @@ if(v==="panel") cargarPanel();
 function cargarPanel(){
 let tabla=document.getElementById("tabla");
 tabla.innerHTML="<tr><th>Nombre</th><th>Cuenta</th><th>Calificación</th><th>Aciertos</th><th>Tiempo</th></tr>";
-
 let lista=JSON.parse(localStorage.getItem("resultados")||"[]");
-
 lista.forEach(a=>{
 tabla.innerHTML+=`<tr>
 <td>${a.nombre}</td>
 <td>${a.cuenta}</td>
 <td>${a.calificacion}</td>
 <td>${a.aciertos}</td>
-<td>${a.tiempoTotal}</td>
+<td>${a.tiempo}</td>
 </tr>`;
 });
 }
@@ -264,7 +265,7 @@ function exportar(){
 let lista=JSON.parse(localStorage.getItem("resultados")||"[]");
 let csv="Nombre,Cuenta,Calificación,Aciertos,Tiempo\n";
 lista.forEach(a=>{
-csv+=`${a.nombre},${a.cuenta},${a.calificacion},${a.aciertos},${a.tiempoTotal}\n`;
+csv+=`${a.nombre},${a.cuenta},${a.calificacion},${a.aciertos},${a.tiempo}\n`;
 });
 let blob=new Blob([csv]);
 let link=document.createElement("a");
@@ -286,7 +287,8 @@ doc.text(tiempos.innerText,10,40);
 let y=50;
 preguntas.forEach((p,i)=>{
 doc.text(`${i+1}. ${respuestas[i]||"-"} / ${p[5]} (${tiempos[i]}s)`,10,y);
-y+=7;
+y+=6;
+if(y>280){doc.addPage(); y=10;}
 });
 
 doc.save("resultado.pdf");
